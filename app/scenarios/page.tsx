@@ -19,6 +19,42 @@ export default function ScenariosPage() {
   const [marketMove, setMarketMove] = useState(0); // % applied to all assets
   const [stockIdx, setStockIdx] = useState(2); // NVDA default
   const [stockDrop, setStockDrop] = useState(0); // extra % move on one stock
+  const [preset, setPreset] = useState<string | null>(null);
+
+  // Fed decision presets: each one just sets the two sliders below, with
+  // Treasury bonds (IEF) moving extra — the same hypothetical math as the
+  // sliders, so the numbers stay honest and adjustable. Moves are
+  // illustrative assumptions, not predictions.
+  const iefIdx = data ? data.tickers.indexOf("IEF") : 4;
+  const FED_PRESETS = [
+    {
+      id: "hike",
+      label: "Hike +25bp — what markets expect",
+      market: -2,
+      iefExtra: -1,
+      note: "Rates up → bond prices down, stocks dip.",
+    },
+    {
+      id: "hold",
+      label: "Hold — no change",
+      market: 0,
+      iefExtra: 0,
+      note: "Nothing moves. The calm case.",
+    },
+    {
+      id: "cut",
+      label: "Cut −25bp — a surprise",
+      market: 2,
+      iefExtra: 1,
+      note: "Rates down → bond prices up, stocks rally.",
+    },
+  ];
+  function applyPreset(p: (typeof FED_PRESETS)[number]) {
+    setMarketMove(p.market);
+    setStockIdx(iefIdx);
+    setStockDrop(p.iefExtra);
+    setPreset(p.id);
+  }
 
   const range = `${fmtDate(DATA.start_date)} → ${fmtDate(DATA.end_date)}`;
   const cur = data?.byRisk[risk];
@@ -57,6 +93,47 @@ export default function ScenariosPage() {
         </p>
         <DataBadge range={range} days={DATA.trading_days} />
       </header>
+
+      <section aria-label="Fed decision presets" className="mt-6">
+        <div className="rounded-[14px] border border-[#2b2154] bg-[#141126] p-5">
+          <h2 className="text-[17px] font-bold tracking-tight">
+            Fed decision — tomorrow, Wed Dec 9, 1:00pm CT
+          </h2>
+          <p className="mt-1.5 max-w-[680px] text-[14.5px] leading-relaxed text-muted">
+            The Fed announces its rate decision at 1:00pm CT (press conference
+            1:30pm CT). Rates are 3.75–4.00% now and markets are pricing a
+            25bp hike to 4.00–4.25%. Pick a case — it just sets the sliders
+            below, with Treasury bonds (IEF) moving extra. These are{" "}
+            <b className="text-white">illustrative assumptions, not predictions</b>;
+            move the sliders after picking one to test your own numbers.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            {FED_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => applyPreset(p)}
+                title={p.note}
+                className={`rounded-lg border px-4 py-2.5 text-left text-[14px] font-semibold ${
+                  preset === p.id
+                    ? "border-accent bg-accent text-white"
+                    : "border-line bg-card2 text-white hover:border-accent"
+                }`}
+              >
+                {p.label}
+                <span className={`block text-[12.5px] font-normal ${preset === p.id ? "text-white/80" : "text-muted"}`}>
+                  {p.note}
+                </span>
+              </button>
+            ))}
+          </div>
+          {preset && (
+            <p className="mt-3 text-[13.5px] text-muted">
+              Showing the “{FED_PRESETS.find((p) => p.id === preset)?.label}” case.
+              Nudging either slider below clears it so you can build your own.
+            </p>
+          )}
+        </div>
+      </section>
 
       <section aria-label="Controls" className="mt-6">
         <div className="rounded-[14px] border border-line bg-card p-5">
@@ -115,7 +192,7 @@ export default function ScenariosPage() {
                 max={30}
                 step={1}
                 value={marketMove}
-                onChange={(e) => setMarketMove(parseInt(e.target.value, 10))}
+                onChange={(e) => { setMarketMove(parseInt(e.target.value, 10)); setPreset(null); }}
                 className="w-full accent-[#6d5cff]"
               />
               <div className="flex justify-between text-[12px] text-faint">
@@ -133,7 +210,7 @@ export default function ScenariosPage() {
                 <select
                   id="stock"
                   value={stockIdx}
-                  onChange={(e) => setStockIdx(parseInt(e.target.value, 10))}
+                  onChange={(e) => { setStockIdx(parseInt(e.target.value, 10)); setPreset(null); }}
                   className="rounded-lg border border-line bg-card2 px-2.5 py-1.5 text-sm font-semibold text-white"
                 >
                   {data?.tickers.map((t, i) => (
@@ -154,7 +231,7 @@ export default function ScenariosPage() {
                 max={50}
                 step={1}
                 value={stockDrop}
-                onChange={(e) => setStockDrop(parseInt(e.target.value, 10))}
+                onChange={(e) => { setStockDrop(parseInt(e.target.value, 10)); setPreset(null); }}
                 className="w-full accent-[#6d5cff]"
                 aria-label="Chosen stock extra move"
               />
