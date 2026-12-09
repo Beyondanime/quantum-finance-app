@@ -96,7 +96,7 @@ function SignupForm() {
         </p>
         <Link
           href="/login"
-          className="mt-5 inline-block rounded-lg bg-accent px-4 py-2.5 text-[15px] font-bold text-white"
+          className="mt-5 inline-block rounded-full bg-accent px-5 py-3 text-[15px] font-bold text-black"
         >
           Go to sign in
         </Link>
@@ -114,13 +114,13 @@ function SignupForm() {
         you an invite link to share.
       </p>
       {ref && (
-        <p className="mt-3 rounded-lg border border-[#2b2154] bg-[#141126] px-3.5 py-2.5 text-sm text-muted">
+        <p className="mt-3 rounded-lg border border-[#26262A] bg-[#1C1C1E] px-3.5 py-2.5 text-sm text-muted">
           You arrived with an invite code:{" "}
           <b className="font-mono text-white">{ref}</b> — it will be recorded
           on your account.
         </p>
       )}
-      <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-[14px] border border-line bg-card p-5">
+      <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-2xl border border-line bg-card p-5">
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">
             Email

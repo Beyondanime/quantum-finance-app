@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export function NotConfiguredNotice() {
   return (
-    <div className="rounded-[14px] border border-line bg-card p-5">
+    <div className="rounded-2xl border border-line bg-card p-5">
       <h2 className="text-[17px] font-bold">Sign-in isn&apos;t set up yet</h2>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
         Accounts need a dedicated Supabase project, which hasn&apos;t been
@@ -27,4 +27,4 @@ export const inputCls =
   "w-full rounded-lg border border-line bg-card2 px-3.5 py-2.5 text-[16px] text-white placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent";
 
 export const btnCls =
-  "w-full rounded-lg bg-accent px-4 py-2.5 text-[15px] font-bold text-white disabled:opacity-50";
+  "w-full rounded-full bg-accent px-4 py-3 text-[15px] font-bold text-black disabled:opacity-50";

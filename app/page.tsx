@@ -64,7 +64,7 @@ export default function Home() {
         ) : !med ? (
           <LoadingCard label="Computing the classical vs quantum comparison from real market data…" />
         ) : (
-          <div className="rounded-2xl border border-[#2b2154] bg-[#141126] p-6">
+          <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-6">
             <div className="text-[27px] font-extrabold leading-snug tracking-tight">
               {classicalWins
                 ? "Classical wins on risk-adjusted return."
@@ -72,19 +72,19 @@ export default function Home() {
             </div>
             <p className="mt-3 text-[15px] leading-relaxed text-muted">
               At Medium risk, the classic method earns{" "}
-              <b className="text-[#c9bfff]">{med.classicalM.sharpe.toFixed(2)}</b>{" "}
+              <b className="text-[#FFFFFF]">{med.classicalM.sharpe.toFixed(2)}</b>{" "}
               return-for-risk (Sharpe) vs{" "}
-              <b className="text-[#c9bfff]">{med.qaoaM.sharpe.toFixed(2)}</b>{" "}
+              <b className="text-[#FFFFFF]">{med.qaoaM.sharpe.toFixed(2)}</b>{" "}
               for QAOA. QAOA&apos;s portfolio is less volatile (
               {pct(med.qaoaM.vol)} vs {pct(med.classicalM.vol)}) with a smaller
               worst drop ({pct(med.qaoaM.maxDD)} vs {pct(med.classicalM.maxDD)}
               ), but it earns less for the risk it takes. Best Sharpe available
               (classical max-Sharpe):{" "}
-              <b className="text-[#c9bfff]">
+              <b className="text-[#FFFFFF]">
                 {data.classical.maxSharpeM.sharpe.toFixed(2)}
               </b>
               . QAOA&apos;s best across all risk levels:{" "}
-              <b className="text-[#c9bfff]">{data.qaoaBest.toFixed(2)}</b>.
+              <b className="text-[#FFFFFF]">{data.qaoaBest.toFixed(2)}</b>.
               Classical searches every weight combination; QAOA only picks
               which assets to include and equal-weights them. At five assets,
               classical wins or ties — this is a research comparison, not an
@@ -93,13 +93,13 @@ export default function Home() {
             <div className="mt-5 flex flex-wrap gap-3">
               <Link
                 href="/optimizer"
-                className="rounded-lg bg-accent px-4 py-2.5 text-[15px] font-bold text-white"
+                className="rounded-full bg-accent px-5 py-3 text-[15px] font-bold text-black"
               >
                 See the full comparison
               </Link>
               <Link
                 href="/signup"
-                className="rounded-lg border border-line bg-card2 px-4 py-2.5 text-[15px] font-bold text-white"
+                className="rounded-full border border-line bg-card2 px-5 py-3 text-[15px] font-bold text-white"
               >
                 Create a free account
               </Link>
@@ -115,7 +115,7 @@ export default function Home() {
         {!med ? (
           <LoadingCard label="Computing the equity curve from real market data…" />
         ) : (
-          <div className="rounded-[14px] border border-line bg-card p-5">
+          <div className="rounded-2xl border border-line bg-card p-5">
             <EquityCurve
               classicalW={med.classicalW}
               qaoaW={med.qaoaW}
@@ -132,7 +132,7 @@ export default function Home() {
             <Link
               key={t.href}
               href={t.href}
-              className="block rounded-[14px] border border-line bg-card p-5 hover:border-accent"
+              className="block rounded-2xl border border-line bg-card p-5 hover:border-accent"
             >
               <div className="text-[17px] font-bold">{t.title}</div>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{t.body}</p>
@@ -141,7 +141,7 @@ export default function Home() {
               </span>
             </Link>
           ))}
-          <div className="rounded-[14px] border border-line bg-card p-5">
+          <div className="rounded-2xl border border-line bg-card p-5">
             <div className="text-[17px] font-bold">Free account</div>
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               Sign up to save your settings and invite friends with your own
@@ -160,7 +160,7 @@ export default function Home() {
 
       <section aria-label="How it works" className="mt-8">
         <h2 className="mb-3 text-xl font-bold tracking-tight">How it works, in short</h2>
-        <div className="rounded-[14px] border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
           <p>
             <b className="text-white">The classic method</b> looks at how each
             investment has moved day to day, then searches every possible mix

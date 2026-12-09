@@ -25,12 +25,12 @@ export function MetricCard({
         ? "text-bad"
         : "text-white";
   return (
-    <div className="rounded-[10px] border border-line bg-card2 p-3">
+    <div className="rounded-2xl border border-line bg-card2 p-4">
       <div className="text-[12.5px] leading-snug text-muted">
         {label}
         {sub ? <span className="text-[11px] text-faint"> ({sub})</span> : null}
       </div>
-      <div className={`mt-1 font-mono text-[22px] font-extrabold tracking-tight ${color}`}>
+      <div className={`mt-1 text-[26px] font-extrabold leading-tight tracking-tight tabular-nums ${color}`}>
         {value}
       </div>
     </div>
@@ -106,7 +106,7 @@ export function AllocationBars({
 
 export function LoadingCard({ label }: { label?: string }) {
   return (
-    <div className="rounded-[14px] border border-line bg-card p-5 text-muted">
+    <div className="rounded-2xl border border-line bg-card p-5 text-muted">
       <div className="h-4 w-40 animate-pulse rounded bg-card2" />
       <p className="mt-3 text-sm">{label ?? "Computing from real market data…"}</p>
     </div>

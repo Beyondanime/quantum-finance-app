@@ -15,11 +15,12 @@ import {
 } from "./qfa";
 
 export const ASSET_COLOR: Record<string, string> = {
-  AAPL: "#e5e7eb",
-  MSFT: "#60a5fa",
-  NVDA: "#4ade80",
-  SPY: "#8b7cff",
-  IEF: "#fbbf24",
+  // Monochrome + one green, Robinhood-style: no competing accent colors.
+  AAPL: "#FFFFFF",
+  MSFT: "#8E8E93",
+  NVDA: "#C7C7CC",
+  SPY: "#00C805",
+  IEF: "#636366",
 };
 
 export const ASSET_NAME: Record<string, string> = {

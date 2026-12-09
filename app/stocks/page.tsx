@@ -75,7 +75,7 @@ export default function StocksPage() {
               const first = prices[0];
               const last = prices[prices.length - 1];
               return (
-                <div key={t} className="rounded-[14px] border border-line bg-card p-5">
+                <div key={t} className="rounded-2xl border border-line bg-card p-5">
                   <div className="flex items-baseline justify-between gap-2">
                     <h2 className="text-[19px] font-bold">
                       <span
@@ -87,7 +87,7 @@ export default function StocksPage() {
                     </h2>
                     <span className="text-sm text-muted">{DATA.labels[t]}</span>
                   </div>
-                  <Sparkline prices={prices} color={ASSET_COLOR[t]} label={t} />
+                  <Sparkline prices={prices} color={st.total_return >= 0 ? "#00C805" : "#FF5000"} label={t} />
                   <div className="mt-1 flex justify-between text-[12.5px] text-faint">
                     <span>{fmtDate(DATA.start_date)}</span>
                     <span>
@@ -104,10 +104,10 @@ export default function StocksPage() {
                         ["Total return", pct(st.total_return), st.total_return >= 0],
                       ] as [string, string, boolean | null][]
                     ).map(([label, val, good]) => (
-                      <div key={label} className="rounded-[10px] border border-line bg-card2 p-3">
+                      <div key={label} className="rounded-2xl border border-line bg-card2 p-4">
                         <div className="text-[12px] leading-snug text-muted">{label}</div>
                         <div
-                          className={`mt-1 font-mono text-[17px] font-extrabold ${
+                          className={`mt-1 text-[18px] font-extrabold tabular-nums ${
                             good === null ? "" : good ? "text-good" : "text-bad"
                           }`}
                         >
@@ -125,7 +125,7 @@ export default function StocksPage() {
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               How they move together
             </h2>
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <p className="mb-3 text-[14.5px] text-muted">
                 1 means they move in the same direction, −1 means opposite, 0
                 means unrelated. Treasury bonds barely move with stocks, which
@@ -151,8 +151,8 @@ export default function StocksPage() {
                         const v = data.corr[i][j];
                         const bg =
                           v >= 0
-                            ? `rgba(52,211,153,${(0.06 + 0.5 * v).toFixed(2)})`
-                            : `rgba(248,113,113,${(0.06 + 0.5 * -v).toFixed(2)})`;
+                            ? `rgba(0,200,5,${(0.06 + 0.5 * v).toFixed(2)})`
+                            : `rgba(255,80,0,${(0.06 + 0.5 * -v).toFixed(2)})`;
                         return (
                           <div
                             key={`${t}-${u}`}

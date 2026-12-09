@@ -24,7 +24,7 @@ export default function QuantumPage() {
       </header>
 
       <section aria-label="Explainer" className="mt-6 space-y-4">
-        <div className="rounded-[14px] border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
           <h2 className="text-[17px] font-bold text-white">One qubit per investment</h2>
           <p className="mt-2">
             There are five investments, so the run uses five qubits — one per
@@ -34,7 +34,7 @@ export default function QuantumPage() {
             the chosen ones are split evenly.
           </p>
         </div>
-        <div className="rounded-[14px] border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
           <h2 className="text-[17px] font-bold text-white">The puzzle (a QUBO)</h2>
           <p className="mt-2">
             The problem is written as a puzzle that rewards return and
@@ -52,7 +52,7 @@ export default function QuantumPage() {
             the wrong count.
           </p>
         </div>
-        <div className="rounded-[14px] border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
           <h2 className="text-[17px] font-bold text-white">QAOA, p = 3, on a simulator</h2>
           <p className="mt-2">
             QAOA (the Quantum Approximate Optimization Algorithm) runs the
@@ -70,7 +70,7 @@ export default function QuantumPage() {
             among the most likely ones, and we report its probability honestly.
           </p>
         </div>
-        <div className="rounded-[14px] border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
+        <div className="rounded-2xl border border-line bg-card p-5 text-[15px] leading-relaxed text-muted">
           <h2 className="text-[17px] font-bold text-white">Why the classic method wins here</h2>
           <p className="mt-2">
             The classic method searches every mix — a continuous range of
@@ -95,9 +95,9 @@ export default function QuantumPage() {
         ) : !data || !med ? (
           <LoadingCard label="Running the 5-qubit QAOA simulator…" />
         ) : (
-          <div className="rounded-[14px] border border-[#3a2f7a] bg-card p-5">
+          <div className="rounded-2xl border border-[#26262A] bg-card p-5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-full bg-[#2b2154] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accentdim">
+              <span className="rounded-full bg-[#26262A] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accentdim">
                 Quantum method
               </span>
               <span className="text-[13px] text-faint">
@@ -122,21 +122,21 @@ export default function QuantumPage() {
             </p>
             <MetricsRow m={med.qaoaM} />
             <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-[10px] border border-line bg-card2 p-3">
+              <div className="rounded-2xl border border-line bg-card2 p-4">
                 <div className="text-[12.5px] text-muted">Return for the risk (Sharpe)</div>
-                <div className="mt-1 font-mono text-[22px] font-extrabold text-good">
+                <div className="mt-1 text-[24px] font-extrabold tabular-nums text-good">
                   {med.qaoaM.sharpe.toFixed(2)}
                 </div>
               </div>
-              <div className="rounded-[10px] border border-line bg-card2 p-3">
+              <div className="rounded-2xl border border-line bg-card2 p-4">
                 <div className="text-[12.5px] text-muted">How much it swings (volatility)</div>
-                <div className="mt-1 font-mono text-[22px] font-extrabold">
+                <div className="mt-1 text-[24px] font-extrabold tabular-nums">
                   {pct(med.qaoaM.vol)}
                 </div>
               </div>
-              <div className="rounded-[10px] border border-line bg-card2 p-3">
+              <div className="rounded-2xl border border-line bg-card2 p-4">
                 <div className="text-[12.5px] text-muted">Worst drop</div>
-                <div className="mt-1 font-mono text-[22px] font-extrabold text-bad">
+                <div className="mt-1 text-[24px] font-extrabold tabular-nums text-bad">
                   {pct(med.qaoaM.maxDD)}
                 </div>
               </div>

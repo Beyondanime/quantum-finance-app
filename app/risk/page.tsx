@@ -52,7 +52,7 @@ export default function RiskPage() {
       </header>
 
       <section aria-label="Controls" className="mt-6">
-        <div className="rounded-[14px] border border-line bg-card p-5">
+        <div className="rounded-2xl border border-line bg-card p-5">
           <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
             <div>
               <label htmlFor="amount" className="mb-1.5 block text-sm font-semibold">
@@ -76,13 +76,13 @@ export default function RiskPage() {
               <label className="mb-1.5 block text-sm font-semibold">
                 Risk level
               </label>
-              <div className="inline-flex overflow-hidden rounded-lg border border-line" role="group" aria-label="Risk tolerance">
+              <div className="inline-flex flex-wrap gap-1" role="group" aria-label="Risk tolerance">
                 {(["low", "medium", "high"] as RiskLevel[]).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRisk(r)}
-                    className={`border-l border-line px-5 py-2.5 text-[15px] font-semibold first:border-l-0 ${
-                      risk === r ? "bg-accent text-white" : "bg-card2 text-muted hover:text-white"
+                    className={`rounded-full px-4 py-2 text-[14px] font-bold ${
+                      risk === r ? "bg-accent text-black" : "text-good hover:text-white"
                     }`}
                   >
                     {r === "low" ? "Low" : r === "medium" ? "Medium" : "High"}
@@ -145,7 +145,7 @@ export default function RiskPage() {
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               How concentrated is it?
             </h2>
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <div className="grid gap-2 sm:grid-cols-3">
                 <MetricCard
                   label="Biggest single holding"
@@ -190,7 +190,7 @@ export default function RiskPage() {
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               How the holdings move together
             </h2>
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <p className="mb-3 text-[14.5px] text-muted">
                 When holdings move together, a bad day hits everything at once.
                 Treasury bonds barely move with stocks, which is why they
@@ -216,8 +216,8 @@ export default function RiskPage() {
                         const v = data.corr[i][j];
                         const bg =
                           v >= 0
-                            ? `rgba(52,211,153,${(0.06 + 0.5 * v).toFixed(2)})`
-                            : `rgba(248,113,113,${(0.06 + 0.5 * -v).toFixed(2)})`;
+                            ? `rgba(0,200,5,${(0.06 + 0.5 * v).toFixed(2)})`
+                            : `rgba(255,80,0,${(0.06 + 0.5 * -v).toFixed(2)})`;
                         return (
                           <div
                             key={`${t}-${u}`}

@@ -100,13 +100,13 @@ export default function ProfilePage() {
         <div className="mt-5 flex gap-3">
           <Link
             href="/login"
-            className="rounded-lg bg-accent px-4 py-2.5 text-[15px] font-bold text-white"
+            className="rounded-full bg-accent px-5 py-3 text-[15px] font-bold text-black"
           >
             Sign in
           </Link>
           <Link
             href="/signup"
-            className="rounded-lg border border-line bg-card2 px-4 py-2.5 text-[15px] font-bold text-white"
+            className="rounded-full border border-line bg-card2 px-5 py-3 text-[15px] font-bold text-white"
           >
             Sign up free
           </Link>
@@ -119,7 +119,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-[560px]">
       <h1 className="pt-4 text-[28px] font-extrabold tracking-tight">Profile</h1>
       <div className="mt-6 space-y-4">
-        <div className="rounded-[14px] border border-line bg-card p-5">
+        <div className="rounded-2xl border border-line bg-card p-5">
           <div className="text-sm text-muted">Signed in as</div>
           <div className="mt-1 text-[17px] font-bold">{user.email}</div>
           <div className="mt-1 text-[13px] text-faint">
@@ -131,7 +131,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="rounded-[14px] border border-[#2b2154] bg-[#141126] p-5">
+        <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-5">
           <h2 className="text-[17px] font-bold">Invite friends</h2>
           <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
             Share your invite link — anyone who signs up through it is counted
@@ -148,7 +148,7 @@ export default function ProfilePage() {
             />
             <button
               onClick={copyLink}
-              className="shrink-0 rounded-lg bg-accent px-3.5 py-2.5 text-sm font-bold text-white"
+              className="shrink-0 rounded-full bg-accent px-4 py-2.5 text-sm font-bold text-black"
             >
               {copied ? "Copied!" : "Copy"}
             </button>
@@ -157,15 +157,15 @@ export default function ProfilePage() {
             Your code: <span className="font-mono text-white">{code}</span>
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-[10px] border border-line bg-card2 p-3">
+            <div className="rounded-2xl border border-line bg-card2 p-4">
               <div className="text-[12.5px] text-muted">Signups via your link</div>
-              <div className="mt-1 font-mono text-[22px] font-extrabold">
+              <div className="mt-1 text-[24px] font-extrabold tabular-nums">
                 {refError ? "—" : refCount === null ? "…" : refCount}
               </div>
             </div>
-            <div className="rounded-[10px] border border-line bg-card2 p-3">
+            <div className="rounded-2xl border border-line bg-card2 p-4">
               <div className="text-[12.5px] text-muted">Account</div>
-              <div className="mt-1 font-mono text-[22px] font-extrabold text-good">
+              <div className="mt-1 text-[24px] font-extrabold tabular-nums text-good">
                 Free
               </div>
             </div>
@@ -182,7 +182,7 @@ export default function ProfilePage() {
             await signOut();
             await refresh();
           }}
-          className="w-full rounded-lg border border-line bg-card2 px-4 py-2.5 text-[15px] font-bold text-white"
+          className="w-full rounded-full border border-line bg-card2 px-5 py-3 text-[15px] font-bold text-white"
         >
           Sign out
         </button>

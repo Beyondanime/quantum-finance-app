@@ -78,7 +78,7 @@ export default function EquityCurve({
 
   const W = 720;
   const H = 300;
-  const ML = 62;
+  const ML = 8;
   const MR = 14;
   const MT = 12;
   const MB = 30;
@@ -118,9 +118,7 @@ export default function EquityCurve({
     setHover(Math.max(0, Math.min(idxs.length - 1, idx)));
   }
 
-  const gridVals = [0, 1, 2, 3, 4].map(
-    (g) => vMin + ((vMax - vMin) * g) / 4,
-  );
+  // No gridlines, Robinhood-style: just the lines and the dates.
 
   return (
     <div>
@@ -132,13 +130,13 @@ export default function EquityCurve({
               : `Classical portfolio — last ${range}`}
             {hover != null ? ` · ${fmtDate(dates[hiIdx])}` : ""}
           </div>
-          <div className="mt-1 font-mono text-[30px] font-extrabold leading-none tracking-tight">
+          <div className="mt-1 text-[40px] font-extrabold leading-none tracking-tight tabular-nums">
             {money(cEnd)}
           </div>
           <div
-            className={`mt-1.5 text-[13.5px] font-bold ${cChg >= 0 ? "text-good" : "text-bad"}`}
+            className={`mt-2 text-[15px] font-bold ${cChg >= 0 ? "text-good" : "text-bad"}`}
           >
-            {cChg >= 0 ? "+" : ""}
+            {cChg >= 0 ? "▲ " : "▼ "}
             {money(cChg)} ({cChgPct >= 0 ? "+" : ""}
             {cChgPct.toFixed(2)}% over this window)
           </div>
@@ -148,7 +146,7 @@ export default function EquityCurve({
           </div>
         </div>
         <div
-          className="inline-flex overflow-hidden rounded-lg border border-line"
+          className="inline-flex flex-wrap gap-1"
           role="group"
           aria-label="Timeframe"
         >
@@ -159,10 +157,10 @@ export default function EquityCurve({
                 setRange(r.key);
                 setHover(null);
               }}
-              className={`border-l border-line px-3 py-2 text-[13px] font-bold first:border-l-0 ${
+              className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold ${
                 range === r.key
-                  ? "bg-accent text-white"
-                  : "bg-card2 text-muted hover:text-white"
+                  ? "bg-accent text-black"
+                  : "text-good hover:text-white"
               }`}
             >
               {r.label}
@@ -184,31 +182,10 @@ export default function EquityCurve({
           onTouchEnd={() => setHover(null)}
           style={{ touchAction: "pan-y" }}
         >
-          {gridVals.map((v) => (
-            <g key={v}>
-              <line
-                x1={ML}
-                y1={Y(v)}
-                x2={W - MR}
-                y2={Y(v)}
-                stroke="#1e2532"
-                strokeWidth={1}
-              />
-              <text
-                x={ML - 8}
-                y={Y(v) + 4}
-                fill="#8b93a3"
-                fontSize={11}
-                textAnchor="end"
-              >
-                ${Math.round(v).toLocaleString("en-US")}
-              </text>
-            </g>
-          ))}
           <text
             x={ML}
             y={H - 8}
-            fill="#8b93a3"
+            fill="#8E8E93"
             fontSize={11}
           >
             {fmtDate(dates[idxs[0]])}
@@ -216,7 +193,7 @@ export default function EquityCurve({
           <text
             x={W - MR}
             y={H - 8}
-            fill="#8b93a3"
+            fill="#8E8E93"
             fontSize={11}
             textAnchor="end"
           >
@@ -226,7 +203,7 @@ export default function EquityCurve({
           <polyline
             points={line(spy)}
             fill="none"
-            stroke="#8b93a3"
+            stroke="#8E8E93"
             strokeWidth={1.5}
             strokeDasharray="5 4"
             opacity={0.8}
@@ -234,14 +211,14 @@ export default function EquityCurve({
           <polyline
             points={line(qaoa)}
             fill="none"
-            stroke="#06b6d4"
+            stroke="#FFFFFF"
             strokeWidth={2.5}
             strokeLinejoin="round"
           />
           <polyline
             points={line(classical)}
             fill="none"
-            stroke="#8b5cf6"
+            stroke="#00C805"
             strokeWidth={2.5}
             strokeLinejoin="round"
           />
@@ -251,31 +228,31 @@ export default function EquityCurve({
             y1={MT}
             x2={X(hi)}
             y2={H - MB}
-            stroke="#3a4356"
+            stroke="#2C2C2E"
             strokeWidth={1}
           />
           <circle
             cx={X(hi)}
             cy={Y(cEnd)}
             r={5}
-            fill="#8b5cf6"
-            stroke="#0a0d12"
+            fill="#00C805"
+            stroke="#000000"
             strokeWidth={1.5}
           />
           <circle
             cx={X(hi)}
             cy={Y(qEnd)}
             r={5}
-            fill="#06b6d4"
-            stroke="#0a0d12"
+            fill="#FFFFFF"
+            stroke="#000000"
             strokeWidth={1.5}
           />
           <circle
             cx={X(hi)}
             cy={Y(sEnd)}
             r={4}
-            fill="#8b93a3"
-            stroke="#0a0d12"
+            fill="#8E8E93"
+            stroke="#000000"
             strokeWidth={1.5}
           />
         </svg>
@@ -283,15 +260,15 @@ export default function EquityCurve({
 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#8b5cf6]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#00C805]" />
           Classical ({money(classical[dates.length - 1])} at the end)
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#06b6d4]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#FFFFFF]" />
           QAOA ({money(qaoa[dates.length - 1])} at the end)
         </span>
         <span>
-          <span className="mr-1 inline-block h-[10px] w-2.5 rounded-full bg-[#8b93a3]" />
+          <span className="mr-1 inline-block h-[10px] w-2.5 rounded-full bg-[#8E8E93]" />
           100% S&amp;P 500 ({money(spy[dates.length - 1])} at the end)
         </span>
       </div>

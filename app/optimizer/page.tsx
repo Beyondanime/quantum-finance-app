@@ -87,7 +87,7 @@ export default function OptimizerPage() {
       </header>
 
       <section aria-label="Controls" className="mt-6">
-        <div className="rounded-[14px] border border-line bg-card p-5">
+        <div className="rounded-2xl border border-line bg-card p-5">
           <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
             <div>
               <label htmlFor="amount" className="mb-1.5 block text-sm font-semibold">
@@ -111,13 +111,13 @@ export default function OptimizerPage() {
               <label className="mb-1.5 block text-sm font-semibold">
                 How much risk are you comfortable with?
               </label>
-              <div className="inline-flex overflow-hidden rounded-lg border border-line" role="group" aria-label="Risk tolerance">
+              <div className="inline-flex flex-wrap gap-1" role="group" aria-label="Risk tolerance">
                 {(["low", "medium", "high"] as RiskLevel[]).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRisk(r)}
-                    className={`border-l border-line px-5 py-2.5 text-[15px] font-semibold first:border-l-0 ${
-                      risk === r ? "bg-accent text-white" : "bg-card2 text-muted hover:text-white"
+                    className={`rounded-full px-4 py-2 text-[14px] font-bold ${
+                      risk === r ? "bg-accent text-black" : "text-good hover:text-white"
                     }`}
                   >
                     {r === "low" ? "Low" : r === "medium" ? "Medium" : "High"}
@@ -152,7 +152,7 @@ export default function OptimizerPage() {
       ) : (
         <>
           <section aria-label="Verdict" className="mt-6">
-            <div className="rounded-2xl border border-[#2b2154] bg-[#141126] p-6">
+            <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-6">
               <div className="text-[24px] font-extrabold leading-snug tracking-tight sm:text-[27px]">
                 {verdict.headline}
               </div>
@@ -163,9 +163,9 @@ export default function OptimizerPage() {
           </section>
 
           <section aria-label="Portfolios" className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-[#1d2a4a] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#7aa5ff]">
+                <span className="rounded-full bg-[#2C2C2E] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[#FFFFFF]">
                   Classic method
                 </span>
                 {clsWin && (
@@ -185,9 +185,9 @@ export default function OptimizerPage() {
               <AllocationBars w={cur.classicalW} tickers={data.tickers} amount={amount} />
             </div>
 
-            <div className="rounded-[14px] border border-[#3a2f7a] bg-card p-5">
+            <div className="rounded-2xl border border-[#26262A] bg-card p-5">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-[#2b2154] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accentdim">
+                <span className="rounded-full bg-[#26262A] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accentdim">
                   Quantum method
                 </span>
                 {qaoaWin && (
@@ -228,7 +228,7 @@ export default function OptimizerPage() {
               Sharpe ratio = return for the risk you take. Volatility = how
               much the value swings. Max drawdown = the worst drop from a peak.
             </p>
-            <div className="overflow-x-auto rounded-[14px] border border-line bg-card p-5">
+            <div className="overflow-x-auto rounded-2xl border border-line bg-card p-5">
               <table className="w-full text-[14.5px]">
                 <thead>
                   <tr className="text-left text-[12.5px] uppercase tracking-wide text-muted">
@@ -270,7 +270,7 @@ export default function OptimizerPage() {
           </section>
 
           <details className="group mt-7">
-            <summary className="cursor-pointer list-none rounded-[14px] border border-line bg-card px-5 py-4 text-[16.5px] font-bold hover:border-accent">
+            <summary className="cursor-pointer list-none rounded-2xl border border-line bg-card px-5 py-4 text-[16.5px] font-bold hover:border-accent">
               See the details
               <span className="float-right text-xl text-muted group-open:hidden">+</span>
               <span className="float-right hidden text-xl text-muted group-open:inline">–</span>
@@ -280,7 +280,7 @@ export default function OptimizerPage() {
               <h2 className="mb-2.5 text-xl font-bold tracking-tight">
                 The full picture: return vs risk
               </h2>
-              <div className="rounded-[14px] border border-line bg-card p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <p className="mb-3 text-[14.5px] text-muted">
                   Each dot is a possible mix of the five investments. The
                   purple line shows the best return you can get at each level
@@ -302,7 +302,7 @@ export default function OptimizerPage() {
               <h2 className="mb-2.5 text-xl font-bold tracking-tight">
                 The numbers behind it
               </h2>
-              <div className="rounded-[14px] border border-line bg-card p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <h3 className="mb-2 text-[13px] font-bold uppercase tracking-wide text-muted">
                   How each investment has done{" "}
                   <span className="text-faint">
@@ -374,8 +374,8 @@ export default function OptimizerPage() {
                           const v = data.corr[i][j];
                           const bg =
                             v >= 0
-                              ? `rgba(52,211,153,${(0.06 + 0.5 * v).toFixed(2)})`
-                              : `rgba(248,113,113,${(0.06 + 0.5 * -v).toFixed(2)})`;
+                              ? `rgba(0,200,5,${(0.06 + 0.5 * v).toFixed(2)})`
+                              : `rgba(255,80,0,${(0.06 + 0.5 * -v).toFixed(2)})`;
                           return (
                             <div
                               key={`${t}-${u}`}
@@ -401,7 +401,7 @@ export default function OptimizerPage() {
               <h2 className="mb-2.5 text-xl font-bold tracking-tight">
                 What the quantum run sampled
               </h2>
-              <div className="rounded-[14px] border border-line bg-card p-5">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <p className="text-[13.5px] text-muted">
                   The quantum run doesn&apos;t give one clear answer — it gives
                   a spread of likely mixes. We take the best-scoring mix among
@@ -436,7 +436,7 @@ export default function OptimizerPage() {
 
             <section aria-label="Methodology" className="mt-7">
               <h2 className="mb-2.5 text-xl font-bold tracking-tight">How it works</h2>
-              <div className="rounded-[14px] border border-line bg-card p-5 text-muted">
+              <div className="rounded-2xl border border-line bg-card p-5 text-muted">
                 <h3 className="text-[13px] font-bold uppercase tracking-wide">
                   The classic method
                 </h3>

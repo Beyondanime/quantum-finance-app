@@ -53,7 +53,7 @@ export default function LoginPage() {
         Welcome back. The tools work without an account — signing in just saves
         your place and your invite link.
       </p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-[14px] border border-line bg-card p-5">
+      <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-2xl border border-line bg-card p-5">
         <div>
           <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">
             Email

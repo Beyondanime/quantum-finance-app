@@ -95,7 +95,7 @@ export default function ScenariosPage() {
       </header>
 
       <section aria-label="Fed decision presets" className="mt-6">
-        <div className="rounded-[14px] border border-[#2b2154] bg-[#141126] p-5">
+        <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-5">
           <h2 className="text-[17px] font-bold tracking-tight">
             Fed decision — tomorrow, Wed Dec 9, 1:00pm CT
           </h2>
@@ -113,14 +113,14 @@ export default function ScenariosPage() {
                 key={p.id}
                 onClick={() => applyPreset(p)}
                 title={p.note}
-                className={`rounded-lg border px-4 py-2.5 text-left text-[14px] font-semibold ${
+                className={`rounded-full border px-4 py-2.5 text-left text-[14px] font-semibold ${
                   preset === p.id
-                    ? "border-accent bg-accent text-white"
+                    ? "border-accent bg-accent text-black"
                     : "border-line bg-card2 text-white hover:border-accent"
                 }`}
               >
                 {p.label}
-                <span className={`block text-[12.5px] font-normal ${preset === p.id ? "text-white/80" : "text-muted"}`}>
+                <span className={`block text-[12.5px] font-normal ${preset === p.id ? "text-black/70" : "text-muted"}`}>
                   {p.note}
                 </span>
               </button>
@@ -136,7 +136,7 @@ export default function ScenariosPage() {
       </section>
 
       <section aria-label="Controls" className="mt-6">
-        <div className="rounded-[14px] border border-line bg-card p-5">
+        <div className="rounded-2xl border border-line bg-card p-5">
           <div className="flex flex-wrap items-end gap-x-8 gap-y-5">
             <div>
               <label htmlFor="amount" className="mb-1.5 block text-sm font-semibold">
@@ -160,13 +160,13 @@ export default function ScenariosPage() {
               <label className="mb-1.5 block text-sm font-semibold">
                 Risk level
               </label>
-              <div className="inline-flex overflow-hidden rounded-lg border border-line" role="group" aria-label="Risk tolerance">
+              <div className="inline-flex flex-wrap gap-1" role="group" aria-label="Risk tolerance">
                 {(["low", "medium", "high"] as RiskLevel[]).map((r) => (
                   <button
                     key={r}
                     onClick={() => setRisk(r)}
-                    className={`border-l border-line px-5 py-2.5 text-[15px] font-semibold first:border-l-0 ${
-                      risk === r ? "bg-accent text-white" : "bg-card2 text-muted hover:text-white"
+                    className={`rounded-full px-4 py-2 text-[14px] font-bold ${
+                      risk === r ? "bg-accent text-black" : "text-good hover:text-white"
                     }`}
                   >
                     {r === "low" ? "Low" : r === "medium" ? "Medium" : "High"}
@@ -193,7 +193,7 @@ export default function ScenariosPage() {
                 step={1}
                 value={marketMove}
                 onChange={(e) => { setMarketMove(parseInt(e.target.value, 10)); setPreset(null); }}
-                className="w-full accent-[#6d5cff]"
+                className="w-full accent-[#00C805]"
               />
               <div className="flex justify-between text-[12px] text-faint">
                 <span>−30% (crash)</span>
@@ -232,7 +232,7 @@ export default function ScenariosPage() {
                 step={1}
                 value={stockDrop}
                 onChange={(e) => { setStockDrop(parseInt(e.target.value, 10)); setPreset(null); }}
-                className="w-full accent-[#6d5cff]"
+                className="w-full accent-[#00C805]"
                 aria-label="Chosen stock extra move"
               />
               <div className="flex justify-between text-[12px] text-faint">
@@ -256,7 +256,7 @@ export default function ScenariosPage() {
       ) : (
         <>
           <section aria-label="Result" className="mt-6">
-            <div className="rounded-2xl border border-[#2b2154] bg-[#141126] p-6">
+            <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-6">
               <div className="text-[24px] font-extrabold leading-snug tracking-tight sm:text-[27px]">
                 {money(hypo.before)} → {money(hypo.after)}
               </div>
@@ -290,7 +290,7 @@ export default function ScenariosPage() {
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               Where the change comes from
             </h2>
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <div className="overflow-x-auto">
                 <table className="w-full text-[14.5px]">
                   <thead>
@@ -334,7 +334,7 @@ export default function ScenariosPage() {
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               The portfolio these scenarios use
             </h2>
-            <div className="rounded-[14px] border border-line bg-card p-5">
+            <div className="rounded-2xl border border-line bg-card p-5">
               <p className="mb-3 text-[14.5px] text-muted">
                 Classical {risk === "medium" ? "max-Sharpe" : risk === "low" ? "min-variance" : "max-return"} mix
                 at {risk} risk, from the optimizer.

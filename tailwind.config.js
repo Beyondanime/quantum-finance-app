@@ -8,17 +8,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        ink: "#0a0d12",
-        card: "#12161f",
-        card2: "#171c27",
-        line: "#1e2532",
-        muted: "#8b93a3",
-        faint: "#5b6373",
-        accent: "#6d5cff",
-        accentdim: "#8b7cff",
-        good: "#34d399",
-        bad: "#f87171",
-        gold: "#fbbf24",
+        ink: "#000000",
+        card: "#1C1C1E",
+        card2: "#2C2C2E",
+        line: "#26262A",
+        muted: "#8E8E93",
+        faint: "#636366",
+        accent: "#00C805",
+        accentdim: "#00C805",
+        good: "#00C805",
+        bad: "#FF5000",
       },
       fontFamily: {
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],

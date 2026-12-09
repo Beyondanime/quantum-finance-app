@@ -59,7 +59,7 @@ export default function FrontierChart({
           width={12}
           height={12}
           fill={color}
-          stroke="#0a0d12"
+          stroke="#000000"
           strokeWidth={1.5}
           transform={`rotate(45 ${cx} ${cy})`}
         />
@@ -85,7 +85,7 @@ export default function FrontierChart({
         cy={cy}
         r={5.5}
         fill={color}
-        stroke="#0a0d12"
+        stroke="#000000"
         strokeWidth={1.5}
       />
     );
@@ -101,51 +101,33 @@ export default function FrontierChart({
           aria-label="Efficient frontier chart"
         >
           {gridV.map((v) => (
-            <g key={`v${v}`}>
-              <line
-                x1={X(v)}
-                y1={MT}
-                x2={X(v)}
-                y2={H - MB}
-                stroke="#1e2532"
-                strokeWidth={1}
-              />
-              <text
-                x={X(v)}
-                y={H - MB + 18}
-                fill="#8b93a3"
-                fontSize={11}
-                textAnchor="middle"
-              >
-                {Math.round(v * 100)}%
-              </text>
-            </g>
+            <text
+              key={`v${v}`}
+              x={X(v)}
+              y={H - MB + 18}
+              fill="#8E8E93"
+              fontSize={11}
+              textAnchor="middle"
+            >
+              {Math.round(v * 100)}%
+            </text>
           ))}
           {gridR.map((r) => (
-            <g key={`r${r}`}>
-              <line
-                x1={ML}
-                y1={Y(r)}
-                x2={W - MR}
-                y2={Y(r)}
-                stroke="#1e2532"
-                strokeWidth={1}
-              />
-              <text
-                x={ML - 8}
-                y={Y(r) + 4}
-                fill="#8b93a3"
-                fontSize={11}
-                textAnchor="end"
-              >
-                {Math.round(r * 100)}%
-              </text>
-            </g>
+            <text
+              key={`r${r}`}
+              x={ML - 8}
+              y={Y(r) + 4}
+              fill="#8E8E93"
+              fontSize={11}
+              textAnchor="end"
+            >
+              {Math.round(r * 100)}%
+            </text>
           ))}
           <text
             x={(W - ML - MR) / 2 + ML}
             y={H - 6}
-            fill="#8b93a3"
+            fill="#8E8E93"
             fontSize={12}
             textAnchor="middle"
           >
@@ -154,7 +136,7 @@ export default function FrontierChart({
           <text
             x={14}
             y={(H - MT - MB) / 2 + MT}
-            fill="#8b93a3"
+            fill="#8E8E93"
             fontSize={12}
             textAnchor="middle"
             transform={`rotate(-90 14 ${(H - MT - MB) / 2 + MT})`}
@@ -167,42 +149,42 @@ export default function FrontierChart({
               cx={X(p.vol).toFixed(1)}
               cy={Y(p.ret).toFixed(1)}
               r={1.6}
-              fill="#2a3345"
+              fill="#2C2C2E"
             />
           ))}
           <polyline
             points={pts}
             fill="none"
-            stroke="#6d5cff"
+            stroke="#00C805"
             strokeWidth={2.5}
             strokeLinejoin="round"
           />
-          {marker(minVarM, "#60a5fa", "dot")}
-          {marker(maxSharpeM, "#fbbf24", "dot")}
-          {marker(maxReturnM, "#4ade80", "dot")}
-          {marker(curClassicalM, "#6d5cff", "ring")}
-          {marker(curQaoaM, "#fbbf24", "diamond")}
+          {marker(minVarM, "#8E8E93", "dot")}
+          {marker(maxSharpeM, "#00C805", "dot")}
+          {marker(maxReturnM, "#FFFFFF", "dot")}
+          {marker(curClassicalM, "#00C805", "ring")}
+          {marker(curQaoaM, "#FFFFFF", "diamond")}
         </svg>
       </div>
       <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#60a5fa]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#8E8E93]" />
           Steadiest mix
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#fbbf24]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#00C805]" />
           Best return for the risk
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#4ade80]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#FFFFFF]" />
           Highest return
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[#6d5cff] bg-[#6d5cff]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full border-2 border-[#00C805] bg-[#00C805]" />
           Classic (this portfolio)
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[#fbbf24]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rotate-45 rounded-[2px] bg-[#FFFFFF]" />
           Quantum
         </span>
       </div>
