@@ -135,7 +135,7 @@ export default function OptimizerPage() {
           </p>
           <p className="mt-2.5 text-[13px] text-faint">
             {data
-              ? `Computed in ${data.computeMs} ms · Based on real market data, Dec 9, 2024 → Dec 7, 2026 · Yahoo Finance`
+              ? `Computed in ${data.computeMs} ms · Based on real market data, ${range} · Yahoo Finance`
               : "Computing…"}
           </p>
         </div>

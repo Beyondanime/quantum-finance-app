@@ -8,6 +8,7 @@ import {
   portfolioMetrics,
   qaoaSelect,
   RISK,
+  setQfaSeed,
   type ClassicalResult,
   type PortfolioMetrics,
   type QaoaResult,
@@ -84,11 +85,34 @@ export interface QfaComputed {
 }
 
 let cached: QfaComputed | null = null;
+let cachedSeed: number | null = null;
+
+/** Fixed seed for the optimizer RNG. computeAll() re-seeds with this at
+ *  the very start of every run, so every load replays the identical
+ *  random stream and produces identical portfolios.
+ *  Verified on the current 506-day data (2024-12-02 → 2026-12-08):
+ *  Classical max-Sharpe 0.69, QAOA Medium 0.56, Medium subset
+ *  AAPL/MSFT/SPY. If data.json changes, re-verify these values (see
+ *  lib/data.determinism.test.ts) — the seed stays fixed, the values
+ *  move with the data. */
+export const QFA_SEED = 42;
+
+/** Clear the computeAll() cache (tests / seed trials only). */
+export function clearComputeCache(): void {
+  cached = null;
+  cachedSeed = null;
+}
 
 /** Runs the full computation once (classical frontier + QAOA at all 3
- *  risk levels) and caches it. Same math as the verified static site. */
-export function computeAll(): QfaComputed {
-  if (cached) return cached;
+ *  risk levels) and caches it. Same math as the verified static site.
+ *  Deterministic: the RNG is re-seeded with `seed` (default QFA_SEED)
+ *  before any random draw, so repeated runs — in this process or on a
+ *  fresh page load — return identical weights, subsets and Sharpes. */
+export function computeAll(seed: number = QFA_SEED): QfaComputed {
+  if (cached && cachedSeed === seed) return cached;
+  // Seed FIRST, before any random draw, so the classical Dirichlet
+  // search and the QAOA random starts replay identically every load.
+  setQfaSeed(seed);
   const t0 =
     typeof performance !== "undefined" ? performance.now() : Date.now();
   const D = DATA;
@@ -128,6 +152,7 @@ export function computeAll(): QfaComputed {
   });
   const t1 =
     typeof performance !== "undefined" ? performance.now() : Date.now();
+  cachedSeed = seed;
   cached = {
     data: D,
     tickers,

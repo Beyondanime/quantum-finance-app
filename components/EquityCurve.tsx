@@ -1,25 +1,28 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DATA, fmtDate, money } from "@/lib/data";
 
 /**
  * Home equity curve — how $10,000 would have grown under each
- * portfolio, day by day over the real 500-day window.
+ * portfolio, day by day over the real data window (DATA.trading_days
+ * trading days, DATA.start_date → DATA.end_date).
  *
  * Built only from data.json prices + the two portfolios' weights:
  * value[t+1] = value[t] * (1 + sum w_i * daily return_i[t]).
  * No new numbers are invented; the end values must match the
- * portfolios' total returns (Classical ~$14,410, QAOA ~$12,508).
+ * portfolios' total returns.
  * Hover/touch scrubs the curve; timeframe pills slice the window.
  */
 
+// "ALL" always covers the whole dataset — never hardcode the day count,
+// data.json keeps growing via the live refresh.
 const RANGES = [
   { key: "1M", days: 21, label: "1M" },
   { key: "3M", days: 63, label: "3M" },
   { key: "6M", days: 126, label: "6M" },
   { key: "1Y", days: 252, label: "1Y" },
-  { key: "ALL", days: 500, label: "ALL 500D" },
+  { key: "ALL", days: DATA.trading_days, label: `ALL ${DATA.trading_days}D` },
 ] as const;
 
 type RangeKey = (typeof RANGES)[number]["key"];
@@ -58,6 +61,35 @@ export default function EquityCurve({
   const [range, setRange] = useState<RangeKey>("ALL");
   const [hover, setHover] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  // Remount the SVG when the chart scrolls back into view (see below).
+  const [paintKey, setPaintKey] = useState(0);
+  const wasOffscreenRef = useRef(false);
+
+  // Scroll-blank defence (Bug 2): some browsers drop the SVG paint when
+  // the chart scrolls off-screen and don't repaint it on the way back.
+  // There is no scroll handler / IntersectionObserver / content-visibility
+  // logic anywhere else in the app, so this is a compositing glitch, not
+  // a data bug. Two defences: (a) the chart wrapper gets its own
+  // compositor layer (translateZ(0)) so the paint isn't discarded while
+  // scrolling; (b) when the chart re-enters the viewport after being
+  // off-screen, the SVG is remounted (paintKey bump) to force a repaint.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      if (!entry.isIntersecting) {
+        wasOffscreenRef.current = true;
+      } else if (wasOffscreenRef.current) {
+        wasOffscreenRef.current = false;
+        setPaintKey((k) => k + 1);
+      }
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const { dates, classical, qaoa, spy } = useMemo(() => {
     const spyW = tickers.map((t) => (t === "SPY" ? 1 : 0));
@@ -126,7 +158,7 @@ export default function EquityCurve({
         <div>
           <div className="text-[13px] font-semibold text-muted">
             {range === "ALL"
-              ? "Classical portfolio — all 500 days"
+              ? `Classical portfolio — all ${DATA.trading_days} days`
               : `Classical portfolio — last ${range}`}
             {hover != null ? ` · ${fmtDate(dates[hiIdx])}` : ""}
           </div>
@@ -169,8 +201,15 @@ export default function EquityCurve({
         </div>
       </div>
 
-      <div className="mt-4">
+      {/* Own compositor layer (translateZ(0)) so the browser doesn't drop
+          the SVG paint while scrolling — see the observer above. */}
+      <div
+        ref={containerRef}
+        className="mt-4"
+        style={{ transform: "translateZ(0)" }}
+      >
         <svg
+          key={paintKey}
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
           width="100%"
@@ -180,7 +219,7 @@ export default function EquityCurve({
           onMouseLeave={() => setHover(null)}
           onTouchMove={onMove}
           onTouchEnd={() => setHover(null)}
-          style={{ touchAction: "pan-y" }}
+          style={{ display: "block", aspectRatio: `${W} / ${H}`, touchAction: "pan-y" }}
         >
           <text
             x={ML}
@@ -199,19 +238,22 @@ export default function EquityCurve({
           >
             {fmtDate(dates[idxs[idxs.length - 1]])}
           </text>
-          {/* 100% S&P 500 benchmark, dashed */}
+          {/* 100% S&P 500 benchmark, dashed — dimmed so it recedes behind
+              the two portfolios */}
           <polyline
             points={line(spy)}
             fill="none"
             stroke="#8E8E93"
             strokeWidth={1.5}
             strokeDasharray="5 4"
-            opacity={0.8}
+            opacity={0.45}
           />
+          {/* QAOA: light mint green — same green family as Classical
+              #00C805, but clearly distinct from it and from the grey S&P line */}
           <polyline
             points={line(qaoa)}
             fill="none"
-            stroke="#FFFFFF"
+            stroke="#7CFFB2"
             strokeWidth={2.5}
             strokeLinejoin="round"
           />
@@ -243,7 +285,7 @@ export default function EquityCurve({
             cx={X(hi)}
             cy={Y(qEnd)}
             r={5}
-            fill="#FFFFFF"
+            fill="#7CFFB2"
             stroke="#000000"
             strokeWidth={1.5}
           />
@@ -264,7 +306,7 @@ export default function EquityCurve({
           Classical ({money(classical[dates.length - 1])} at the end)
         </span>
         <span>
-          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#FFFFFF]" />
+          <span className="mr-1 inline-block h-2.5 w-2.5 rounded-full bg-[#7CFFB2]" />
           QAOA ({money(qaoa[dates.length - 1])} at the end)
         </span>
         <span>
@@ -274,8 +316,9 @@ export default function EquityCurve({
       </div>
       <p className="mt-2 text-[12.5px] leading-relaxed text-faint">
         Hover or drag across the chart to scrub through time. Values are the
-        real $10,000 example, grown day by day from Dec 9, 2024 → Dec 7, 2026
-        prices. Past performance doesn&apos;t predict future results.
+        real $10,000 example, grown day by day from{" "}
+        {fmtDate(DATA.start_date)} → {fmtDate(DATA.end_date)} prices. Past
+        performance doesn&apos;t predict future results.
       </p>
     </div>
   );

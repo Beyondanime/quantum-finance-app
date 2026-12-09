@@ -180,7 +180,7 @@ export default function ScenariosPage() {
             <div>
               <label htmlFor="market" className="mb-1.5 block text-sm font-semibold">
                 The whole market moves{" "}
-                <span className="font-mono text-accentdim">
+                <span className={`font-mono ${marketMove >= 0 ? "text-good" : "text-bad"}`}>
                   {marketMove > 0 ? "+" : ""}
                   {marketMove}%
                 </span>
@@ -219,7 +219,7 @@ export default function ScenariosPage() {
                     </option>
                   ))}
                 </select>
-                <span className="font-mono text-sm text-accentdim">
+                <span className={`font-mono text-sm ${stockDrop >= 0 ? "text-good" : "text-bad"}`}>
                   {stockDrop > 0 ? "+" : ""}
                   {stockDrop}%
                 </span>

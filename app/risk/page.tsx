@@ -46,7 +46,7 @@ export default function RiskPage() {
         <p className="mt-2 max-w-[680px] text-muted">
           The classical {risk === "medium" ? "max-Sharpe" : risk === "low" ? "min-variance" : "max-return"}{" "}
           portfolio, in plain language. Based on the same real market data as
-          the optimizer — Dec 9, 2024 → Dec 7, 2026.
+          the optimizer — {range}.
         </p>
         <DataBadge range={range} days={DATA.trading_days} />
       </header>
@@ -133,7 +133,7 @@ export default function RiskPage() {
             </div>
             <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
               The worst drop is the largest fall from a peak this mix would
-              have suffered over Dec 9, 2024 → Dec 7, 2026. On{" "}
+              have suffered over {range}. On{" "}
               {money(amount)}, that would have been about{" "}
               <b className="text-white">{money(-m.maxDD * amount)}</b> down from
               the peak. That is history, not a promise — the next drop could be

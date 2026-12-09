@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
+import { DATA, fmtDate } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Quantum Finance Analytics — Classical vs QAOA Portfolio Optimization",
@@ -38,9 +39,9 @@ export default function RootLayout({
                 market quote.
               </p>
               <p>
-                Data: Yahoo Finance, Dec 9, 2024 → Dec 7, 2026. Built with $0
-                of infrastructure — no backend, no accounts required, no
-                tracking.
+                Data: Yahoo Finance, {fmtDate(DATA.start_date)} →{" "}
+                {fmtDate(DATA.end_date)}. Built with $0 of infrastructure — no
+                backend, no accounts required, no tracking.
               </p>
             </div>
           </footer>

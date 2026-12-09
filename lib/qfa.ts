@@ -1,7 +1,8 @@
 /**
  * Quantum Finance Analytics — math library (TypeScript port of the
  * verified first-slice app.js; no numbers changed, same algorithms,
- * same call order, same Math.random usage).
+ * same call order. Randomness flows through a seeded PRNG — see the
+ * "seeded RNG" section below — so results are reproducible).
  *
  * Classical: Markowitz mean-variance — random Dirichlet search + pairwise
  * transfer hill-climb for max-Sharpe, min-variance, max-return, frontier.
@@ -75,6 +76,43 @@ export interface QaoaResult {
   angles: number[];
   topStates: TopState[];
   quboScale: number;
+}
+
+/* ---------------- seeded RNG (determinism) ---------------- */
+
+// Every random draw in this module flows through `rng` — never through
+// Math.random() directly. lib/data.ts seeds it with a fixed constant at
+// the start of computeAll(), so every page load replays the identical
+// random stream and produces identical portfolios. Without this, the
+// classical Dirichlet search and the QAOA random starts drew a fresh
+// stream on every load and the Home numbers drifted (different Sharpes
+// and different QAOA subsets from load to load).
+//
+// The default delegates to the global Math.random at call time (not a
+// captured reference), so callers that seed Math.random — e.g. the
+// scripts/compare-port.js port check — still control the stream until
+// setQfaSeed() is called.
+export function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let rng: () => number = () => Math.random();
+
+/** Seed the RNG used by dirichlet() and randStart(). */
+export function setQfaSeed(seed: number): void {
+  rng = mulberry32(seed);
+}
+
+/** Restore unseeded Math.random (port checks / tests only). */
+export function resetQfaRandom(): void {
+  rng = () => Math.random();
 }
 
 /* ---------------- data / stats ---------------- */
@@ -178,7 +216,7 @@ function dirichlet(n: number): number[] {
   const w: number[] = [];
   let s = 0;
   for (let i = 0; i < n; i++) {
-    w.push(-Math.log(Math.random()));
+    w.push(-Math.log(rng()));
     s += w[i];
   }
   return w.map((x) => x / s);
@@ -529,7 +567,7 @@ export function qaoaSelect(
   }
   function randStart(p: number): number[] {
     const a: number[] = [];
-    for (let i = 0; i < 2 * p; i++) a.push(Math.random() * 2 * Math.PI);
+    for (let i = 0; i < 2 * p; i++) a.push(rng() * 2 * Math.PI);
     return a;
   }
   // p=1: fine grid, then Nelder-Mead from the top 3 grid points plus
