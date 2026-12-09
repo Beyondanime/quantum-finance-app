@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQfa } from "@/lib/useQfa";
 import { DATA, fmtDate } from "@/lib/data";
 import { DataBadge, LoadingCard, pct } from "@/components/qfa-ui";
+import EquityCurve from "@/components/EquityCurve";
 
 const TOOLS = [
   {
@@ -103,6 +104,23 @@ export default function Home() {
                 Create a free account
               </Link>
             </div>
+          </div>
+        )}
+      </section>
+
+      <section aria-label="How the money moved" className="mt-8">
+        <h2 className="mb-3 text-xl font-bold tracking-tight">
+          How the $10,000 moved
+        </h2>
+        {!med ? (
+          <LoadingCard label="Computing the equity curve from real market data…" />
+        ) : (
+          <div className="rounded-[14px] border border-line bg-card p-5">
+            <EquityCurve
+              classicalW={med.classicalW}
+              qaoaW={med.qaoaW}
+              tickers={data?.tickers ?? DATA.tickers}
+            />
           </div>
         )}
       </section>
