@@ -165,14 +165,14 @@ export default function CircuitDiagram({
                   U(C, γ{SUB[l]})
                 </text>
                 <text
-                  x={midCost}
+                  x={costX + (blockW + gap + blockW) / 2}
                   y={bottom + 34}
                   textAnchor="middle"
                   fill="#FFFFFF"
-                  fontSize={12}
+                  fontSize={11}
                   fontFamily="monospace"
                 >
-                  γ{SUB[l]} = {gamma(l).toFixed(2)}
+                  γ{SUB[l]} = {gamma(l).toFixed(2)} · β{SUB[l]} = {beta(l).toFixed(2)}
                 </text>
                 {/* Mixer block U(B, β) */}
                 <rect
@@ -195,16 +195,6 @@ export default function CircuitDiagram({
                   transform={`rotate(-90 ${midMix} ${midY})`}
                 >
                   U(B, β{SUB[l]})
-                </text>
-                <text
-                  x={midMix}
-                  y={bottom + 34}
-                  textAnchor="middle"
-                  fill="#FFFFFF"
-                  fontSize={12}
-                  fontFamily="monospace"
-                >
-                  β{SUB[l]} = {beta(l).toFixed(2)}
                 </text>
               </g>
             );
