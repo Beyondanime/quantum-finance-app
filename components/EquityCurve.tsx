@@ -27,7 +27,10 @@ const RANGES = [
 
 type RangeKey = (typeof RANGES)[number]["key"];
 
-function seriesFor(
+/** Portfolio value day by day from a weight vector, starting at
+ *  `amount`. Exported so Home can show the headline ending value
+ *  without duplicating the walk. */
+export function equitySeries(
   weights: number[],
   tickers: string[],
   amount: number,
@@ -45,6 +48,14 @@ function seriesFor(
     out.push(val);
   }
   return out;
+}
+
+function seriesFor(
+  weights: number[],
+  tickers: string[],
+  amount: number,
+): number[] {
+  return equitySeries(weights, tickers, amount);
 }
 
 export default function EquityCurve({
@@ -316,7 +327,7 @@ export default function EquityCurve({
       </div>
       <p className="mt-2 text-[12.5px] leading-relaxed text-faint">
         Hover or drag across the chart to scrub through time. Values are the
-        real $10,000 example, grown day by day from{" "}
+        real {money(amount)} example, grown day by day from{" "}
         {fmtDate(DATA.start_date)} → {fmtDate(DATA.end_date)} prices. Past
         performance doesn&apos;t predict future results.
       </p>

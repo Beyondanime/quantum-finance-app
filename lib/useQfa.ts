@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { computeAll, type QfaComputed } from "./data";
 
 export interface QfaState {
@@ -8,26 +8,29 @@ export interface QfaState {
   error: string | null;
 }
 
-/** Loads the market data and runs the full classical + QAOA compute
- *  once, client-side. Nothing is hardcoded — every number comes from
- *  data.json through lib/qfa.ts. */
+/** Loads the market data and runs the full classical + QAOA compute.
+ *  Nothing is hardcoded — every number comes from data.json through
+ *  lib/qfa.ts.
+ *
+ *  The compute runs SYNCHRONOUSLY in the useState initializer (not in
+ *  a deferred useEffect), so the default run is already there on the
+ *  first paint: during the static-export prerender it runs at build
+ *  time and the HTML ships with real numbers, and on hydration the
+ *  cached result returns instantly. The compute is deterministic
+ *  (seed 42), so server and client render identical values — no
+ *  hydration mismatch, no "Computing…" placeholder on the default view.
+ *  The run takes ~250ms once and is cached by computeAll() afterwards. */
 export function useQfa(): QfaState {
-  const [state, setState] = useState<QfaState>({ data: null, error: null });
-
-  useEffect(() => {
-    // Defer the heavy compute so the page shell paints first.
-    const t = setTimeout(() => {
-      try {
-        setState({ data: computeAll(), error: null });
-      } catch (e) {
-        setState({
-          data: null,
-          error: e instanceof Error ? e.message : "Computation failed",
-        });
-      }
-    }, 30);
-    return () => clearTimeout(t);
-  }, []);
+  const [state] = useState<QfaState>(() => {
+    try {
+      return { data: computeAll(), error: null };
+    } catch (e) {
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Computation failed",
+      };
+    }
+  });
 
   return state;
 }
