@@ -11,6 +11,7 @@ import {
   MetricCard,
   pct,
 } from "@/components/qfa-ui";
+import ScenarioCurve from "@/components/ScenarioCurve";
 
 export default function ScenariosPage() {
   const { data, error } = useQfa();
@@ -274,6 +275,14 @@ export default function ScenariosPage() {
                 all at once. Real markets don&apos;t move like this, and this
                 is not a prediction.
               </p>
+              <div className="mt-5">
+                <ScenarioCurve
+                  weights={cur.classicalW}
+                  tickers={data.tickers}
+                  amount={amount}
+                  changePct={hypo.changePct}
+                />
+              </div>
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <MetricCard label="Before" value={money(hypo.before)} tone="plain" />
                 <MetricCard label="After" value={money(hypo.after)} tone="plain" />

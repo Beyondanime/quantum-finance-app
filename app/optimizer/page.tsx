@@ -151,6 +151,66 @@ export default function OptimizerPage() {
         </div>
       ) : (
         <>
+          <section aria-label="Compare risk levels" className="mt-6">
+            <h2 className="mb-2.5 text-xl font-bold tracking-tight">
+              Compare risk levels
+            </h2>
+            <p className="mb-3 max-w-[720px] text-[14.5px] text-muted">
+              The same {money(amount)}, optimized classically at each risk
+              level. Tap a card to see that level&apos;s full comparison below.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {(["low", "medium", "high"] as RiskLevel[]).map((r) => {
+                const m = data.byRisk[r].classicalM;
+                const active = risk === r;
+                return (
+                  <button
+                    key={r}
+                    onClick={() => setRisk(r)}
+                    aria-pressed={active}
+                    className={`rounded-2xl border p-5 text-left transition-colors ${
+                      active
+                        ? "border-accent bg-[#1C1C1E] ring-1 ring-accent"
+                        : "border-line bg-card hover:border-accent/60"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[17px] font-extrabold tracking-tight">
+                        {r === "low" ? "Low" : r === "medium" ? "Medium" : "High"}
+                      </span>
+                      {active && (
+                        <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-black">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-[13px] text-faint">
+                      Classical · {CLASSICAL_NAME[r]}
+                    </div>
+                    <div className="mt-3 text-[30px] font-extrabold leading-none tracking-tight tabular-nums">
+                      {m.sharpe.toFixed(2)}
+                      <span className="ml-1.5 text-[13px] font-semibold text-muted">
+                        Sharpe
+                      </span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-muted">
+                      <span>
+                        Return{" "}
+                        <b className={`font-mono ${m.ret >= 0 ? "text-good" : "text-bad"}`}>
+                          {pct(m.ret)}
+                        </b>
+                      </span>
+                      <span>
+                        Volatility{" "}
+                        <b className="font-mono text-white">{pct(m.vol)}</b>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           <section aria-label="Verdict" className="mt-6">
             <div className="rounded-2xl border border-[#26262A] bg-[#1C1C1E] p-6">
               <div className="text-[24px] font-extrabold leading-snug tracking-tight sm:text-[27px]">
@@ -219,6 +279,100 @@ export default function OptimizerPage() {
                 </b>{" "}
                 sure about this mix.
               </p>
+            </div>
+          </section>
+
+          <section aria-label="Weight comparison" className="mt-7">
+            <h2 className="mb-2.5 text-xl font-bold tracking-tight">
+              Weight comparison
+            </h2>
+            <p className="mb-3 max-w-[720px] text-[14.5px] text-muted">
+              How much of each investment each method holds, at the{" "}
+              {risk === "low" ? "Low" : risk === "medium" ? "Medium" : "High"}{" "}
+              risk level, out of {money(amount)}.{" "}
+              {(() => {
+                const cOver = data.tickers.filter(
+                  (_, i) => cur.classicalW[i] > cur.qaoaW[i] + 1e-9,
+                );
+                const qOver = data.tickers.filter(
+                  (_, i) => cur.qaoaW[i] > cur.classicalW[i] + 1e-9,
+                );
+                return (
+                  <>
+                    Classical overweights{" "}
+                    <b className="text-white">
+                      {cOver.length ? cOver.join(", ") : "nothing"}
+                    </b>
+                    ; QAOA overweights{" "}
+                    <b className="text-white">
+                      {qOver.length ? qOver.join(", ") : "nothing"}
+                    </b>
+                    .
+                  </>
+                );
+              })()}
+            </p>
+            <div className="rounded-2xl border border-line bg-card p-5">
+              {data.tickers.map((t, i) => {
+                const cw = cur.classicalW[i];
+                const qw = cur.qaoaW[i];
+                const cHigher = cw > qw + 1e-9;
+                const qHigher = qw > cw + 1e-9;
+                const rows: {
+                  label: string;
+                  w: number;
+                  higher: boolean;
+                  dimmed: boolean;
+                }[] = [
+                  { label: "Classical", w: cw, higher: cHigher, dimmed: false },
+                  { label: "QAOA", w: qw, higher: qHigher, dimmed: true },
+                ];
+                return (
+                  <div key={t} className="border-b border-line py-3.5 last:border-b-0 last:pb-0 first:pt-0">
+                    <div className="mb-2 text-[14px] font-bold">
+                      <span
+                        className="mr-1.5 inline-block h-[9px] w-[9px] rounded-full align-[1px]"
+                        style={{ background: ASSET_COLOR[t] }}
+                      />
+                      {ASSET_NAME[t]}{" "}
+                      <span className="text-xs font-medium text-faint">{t}</span>
+                    </div>
+                    {rows.map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex items-center gap-2 py-1 text-[13px] sm:text-sm"
+                      >
+                        <span className="w-[74px] shrink-0 font-semibold text-muted">
+                          {row.label}
+                        </span>
+                        <span className="h-3 min-w-0 flex-1 overflow-hidden rounded-md bg-card2">
+                          <span
+                            className="block h-full rounded-md"
+                            style={{
+                              width: `${(row.w * 100).toFixed(1)}%`,
+                              background: ASSET_COLOR[t],
+                              opacity: row.dimmed ? 0.55 : 1,
+                            }}
+                          />
+                        </span>
+                        <span className="w-[52px] shrink-0 text-right font-mono font-bold">
+                          {(row.w * 100).toFixed(1)}%
+                        </span>
+                        <span className="w-[84px] shrink-0 text-right font-mono text-muted">
+                          {money(row.w * amount)}
+                        </span>
+                        <span className="w-[62px] shrink-0 text-right">
+                          {row.higher && (
+                            <span className="inline-block rounded-full bg-[#0d2b1f] px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-good">
+                              Higher
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           </section>
 

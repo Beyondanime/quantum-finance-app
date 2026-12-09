@@ -18,6 +18,7 @@ import {
   MetricCard,
   pct,
 } from "@/components/qfa-ui";
+import DrawdownCurve, { RollingVolatility } from "@/components/DrawdownCurve";
 
 function herfindahl(w: number[]): number {
   return w.reduce((a, x) => a + x * x, 0);
@@ -141,6 +142,28 @@ export default function RiskPage() {
             </p>
           </section>
 
+          <section aria-label="Drawdown and rolling volatility" className="mt-7">
+            <h2 className="mb-2.5 text-xl font-bold tracking-tight">
+              The worst drops along the way
+            </h2>
+            <div className="grid gap-2 lg:grid-cols-5">
+              <div className="rounded-2xl border border-line bg-card p-5 lg:col-span-3">
+                <DrawdownCurve
+                  weights={cur.classicalW}
+                  tickers={data.tickers}
+                  amount={amount}
+                />
+              </div>
+              <div className="rounded-2xl border border-line bg-card p-5 lg:col-span-2">
+                <RollingVolatility
+                  weights={cur.classicalW}
+                  tickers={data.tickers}
+                  currentVol={m.vol}
+                />
+              </div>
+            </div>
+          </section>
+
           <section aria-label="Concentration" className="mt-7">
             <h2 className="mb-2.5 text-xl font-bold tracking-tight">
               How concentrated is it?
@@ -165,6 +188,88 @@ export default function RiskPage() {
                   value={pct(cur.classicalW[data.tickers.indexOf("IEF")], 1)}
                   tone="plain"
                 />
+              </div>
+              <div className="mt-5">
+                <div className="mb-2 text-[13px] font-semibold text-muted">
+                  Where the money sits
+                </div>
+                <div
+                  className="flex h-10 w-full overflow-hidden rounded-lg"
+                  role="img"
+                  aria-label={`Portfolio weights: ${data.tickers
+                    .map((t, i) => `${t} ${pct(cur.classicalW[i], 1)}`)
+                    .join(", ")}`}
+                >
+                  {data.tickers.map((t, i) => {
+                    const wi = cur.classicalW[i];
+                    if (wi <= 0.001) return null;
+                    return (
+                      <div
+                        key={t}
+                        className="flex items-center justify-center overflow-hidden whitespace-nowrap px-1 text-[12.5px] font-bold"
+                        style={{
+                          width: `${wi * 100}%`,
+                          background: ASSET_COLOR[t],
+                          color: t === "IEF" ? "#FFFFFF" : "#000000",
+                        }}
+                      >
+                        {wi >= 0.09 ? `${t} ${(wi * 100).toFixed(0)}%` : ""}
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-muted">
+                  {data.tickers.map((t, i) =>
+                    cur.classicalW[i] > 0.005 ? (
+                      <span key={t}>
+                        <span
+                          className="mr-1.5 inline-block h-[9px] w-[9px] rounded-full align-[1px]"
+                          style={{ background: ASSET_COLOR[t] }}
+                        />
+                        {ASSET_NAME[t]} ({t}) · {pct(cur.classicalW[i], 1)}
+                      </span>
+                    ) : null,
+                  )}
+                </div>
+              </div>
+              <div className="mt-5">
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <span className="text-[13px] font-semibold text-muted">
+                    How spread out is it?
+                  </span>
+                  <span className="text-[15px] font-bold tabular-nums">
+                    {effectiveN.toFixed(1)}{" "}
+                    <span className="text-[12.5px] font-medium text-muted">
+                      of 5 bets
+                    </span>
+                  </span>
+                </div>
+                <div className="relative h-2.5 rounded-full bg-card2">
+                  <div
+                    className="absolute inset-y-0 left-0 rounded-full bg-accent"
+                    style={{
+                      width: `${(Math.min(Math.max(effectiveN, 0), 5) / 5) * 100}%`,
+                    }}
+                  />
+                  <div
+                    className="absolute top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-black bg-white"
+                    style={{
+                      left: `${(Math.min(Math.max(effectiveN, 0), 5) / 5) * 100}%`,
+                    }}
+                  />
+                </div>
+                <div className="mt-1.5 flex justify-between text-[11.5px] text-faint tabular-nums">
+                  <span>0</span>
+                  <span>1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                </div>
+                <p className="mt-1 text-[13px] text-muted">
+                  1 means everything rides on a single investment; 5 means
+                  perfectly spread across all five holdings.
+                </p>
               </div>
               <p className="mt-3 text-[14.5px] leading-relaxed text-muted">
                 {hhi > 0.5
