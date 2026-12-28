@@ -19,11 +19,23 @@ import {
   pct,
 } from "@/components/qfa-ui";
 import FrontierChart from "@/components/FrontierChart";
+import EquityCurve from "@/components/EquityCurve";
 
 export default function OptimizerPage() {
-  const { data, error } = useQfa();
+  const [selected, setSelected] = useState<string[]>([...DATA.tickers]);
+  const { data, error } = useQfa(selected);
   const [risk, setRisk] = useState<RiskLevel>("medium");
   const [amount, setAmount] = useState(10000);
+
+  function toggleTicker(t: string) {
+    setSelected((prev) => {
+      if (prev.includes(t)) {
+        if (prev.length <= 2) return prev; // need at least two to optimize
+        return prev.filter((x) => x !== t);
+      }
+      return DATA.tickers.filter((x) => x === t || prev.includes(x));
+    });
+  }
 
   const range = `${fmtDate(DATA.start_date)} → ${fmtDate(DATA.end_date)}`;
   const cur = data?.byRisk[risk];
@@ -81,7 +93,7 @@ export default function OptimizerPage() {
         </h1>
         <p className="mt-2 max-w-[680px] text-muted">
           A $10,000 example portfolio, optimized two ways on real market data.
-          A research comparison, not a way to pick winning stocks.
+          A research comparison, not financial advice and not a way to pick winning stocks. The quantum side is a simulation — no quantum hardware, no proven quantum advantage.
         </p>
         <DataBadge range={range} days={DATA.trading_days} />
       </header>
@@ -126,13 +138,38 @@ export default function OptimizerPage() {
               </div>
             </div>
           </div>
-          <p className="mt-4 text-sm text-muted">
-            What&apos;s in it:{" "}
-            <b className="text-white">
-              Apple (AAPL) · Microsoft (MSFT) · Nvidia (NVDA) · S&amp;P 500
-              (SPY) · Treasury bonds (IEF)
-            </b>
-          </p>
+          <div className="mt-5">
+            <span className="mb-1.5 block text-sm font-semibold">
+              Pick your investments (at least two)
+            </span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Pick investments">
+              {DATA.tickers.map((t) => {
+                const on = selected.includes(t);
+                return (
+                  <button
+                    key={t}
+                    onClick={() => toggleTicker(t)}
+                    aria-pressed={on}
+                    className={`rounded-full border px-3.5 py-2 text-[13.5px] font-bold ${
+                      on
+                        ? "border-accent bg-accent text-black"
+                        : "border-line text-muted hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className="mr-1.5 inline-block h-[8px] w-[8px] rounded-full align-[1px]"
+                      style={{ background: ASSET_COLOR[t] }}
+                    />
+                    {ASSET_NAME[t]} ({t})
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[13px] text-faint">
+              {selected.length} picked — both methods re-optimize on just
+              these. Treasury bonds are IEF, a bond fund proxy.
+            </p>
+          </div>
           <p className="mt-2.5 text-[13px] text-faint">
             {data
               ? `Computed in ${data.computeMs} ms · Based on real market data, ${range} · Yahoo Finance`
@@ -238,7 +275,7 @@ export default function OptimizerPage() {
                 Markowitz · {CLASSICAL_NAME[risk]}
               </div>
               <p className="mb-4 mt-2 text-[14.5px] leading-relaxed text-muted">
-                Tries every possible mix of the five investments and picks the
+                Tries every possible mix of your picked investments and picks the
                 best one for your risk level.
               </p>
               <MetricsRow m={cur.classicalM} />
@@ -248,7 +285,7 @@ export default function OptimizerPage() {
             <div className="rounded-2xl border border-[#26262A] bg-card p-5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="rounded-full bg-[#26262A] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-accentdim">
-                  Quantum method
+                  Quantum-style (simulated)
                 </span>
                 {qaoaWin && (
                   <span className="rounded-full border border-[#1d5c3a] bg-[#0d2b1f] px-2.5 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-good">
@@ -257,7 +294,7 @@ export default function OptimizerPage() {
                 )}
               </div>
               <div className="mt-2.5 text-[13px] text-faint">
-                QAOA · p={cur.qaoaSel.layers}, 5 qubits · simulator
+                QAOA · p={cur.qaoaSel.layers}, {data.tickers.length} qubits · simulated on a normal computer, not quantum hardware
               </div>
               <p className="mb-4 mt-2 text-[14.5px] leading-relaxed text-muted">
                 The quantum method picks which investments to include, then
@@ -423,6 +460,26 @@ export default function OptimizerPage() {
             </div>
           </section>
 
+          <section aria-label="Backtest" className="mt-7">
+            <h2 className="mb-2.5 text-xl font-bold tracking-tight">
+              Backtest: what {money(amount)} would have done
+            </h2>
+            <p className="mb-3 max-w-[720px] text-[14.5px] text-muted">
+              Both mixes held at fixed weights over the real price history
+              ({range}), rebalanced daily, before fees and taxes. This is
+              history, not a prediction — the optimizers saw this same data,
+              so treat it as an illustration, not proof either method works.
+            </p>
+            <div className="rounded-2xl border border-line bg-card p-5">
+              <EquityCurve
+                classicalW={cur.classicalW}
+                qaoaW={cur.qaoaW}
+                tickers={data.tickers}
+                amount={amount}
+              />
+            </div>
+          </section>
+
           <details className="group mt-7">
             <summary className="cursor-pointer list-none rounded-2xl border border-line bg-card px-5 py-4 text-[16.5px] font-bold hover:border-accent">
               See the details
@@ -436,7 +493,7 @@ export default function OptimizerPage() {
               </h2>
               <div className="rounded-2xl border border-line bg-card p-5">
                 <p className="mb-3 text-[14.5px] text-muted">
-                  Each dot is a possible mix of the five investments. The
+                  Each dot is a possible mix of your picked investments. The
                   purple line shows the best return you can get at each level
                   of risk. The classic optimum sits on the line; the quantum
                   portfolio is plotted where it lands.
@@ -511,7 +568,7 @@ export default function OptimizerPage() {
                 <div className="overflow-x-auto">
                   <div
                     className="inline-grid gap-[3px] text-[12.5px]"
-                    style={{ gridTemplateColumns: `repeat(6, auto)` }}
+                    style={{ gridTemplateColumns: `repeat(${data.tickers.length + 1}, auto)` }}
                   >
                     <div />
                     {data.tickers.map((t) => (

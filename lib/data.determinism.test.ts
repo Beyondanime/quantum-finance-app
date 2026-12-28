@@ -8,7 +8,7 @@
  * state, fresh RNG re-seeded from QFA_SEED).
  *
  * NOTE: the "known values" assertions are tied to the current data
- * snapshot (506 trading days, 2024-12-02 → 2026-12-08). When the live
+ * snapshot (519 trading days, 2024-12-02 → 2026-12-28). When the live
  * refresh grows data.json, re-verify the values and update the numbers
  * here and the comment on QFA_SEED in lib/data.ts — the seed stays
  * fixed, the values move with the data.
@@ -49,14 +49,14 @@ describe("computeAll determinism", () => {
     expect(summary(r2)).toEqual(summary(r1));
   }, 60000);
 
-  it("matches the verified values on the current 506-day data", async () => {
+  it("matches the verified values on the current 519-day data", async () => {
     const r = await freshComputeAll();
-    expect(r.data.trading_days).toBe(506);
+    expect(r.data.trading_days).toBe(519);
     expect(r.data.start_date).toBe("2024-12-02");
-    expect(r.data.end_date).toBe("2026-12-08");
-    // Classical max-Sharpe ~0.69, QAOA Medium ~0.56.
-    expect(r.classical.maxSharpeM.sharpe).toBeCloseTo(0.69, 2);
-    expect(r.byRisk.medium.qaoaM.sharpe).toBeCloseTo(0.56, 2);
+    expect(r.data.end_date).toBe("2026-12-28");
+    // Classical max-Sharpe ~0.64, QAOA Medium ~0.51.
+    expect(r.classical.maxSharpeM.sharpe).toBeCloseTo(0.64, 2);
+    expect(r.byRisk.medium.qaoaM.sharpe).toBeCloseTo(0.51, 2);
     // QAOA Medium subset AAPL/MSFT/SPY.
     expect(r.byRisk.medium.qaoaSel.bits).toEqual([1, 1, 0, 1, 0]);
     // Classical still wins at Medium risk.

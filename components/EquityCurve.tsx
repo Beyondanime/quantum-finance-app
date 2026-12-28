@@ -103,12 +103,12 @@ export default function EquityCurve({
   }, []);
 
   const { dates, classical, qaoa, spy } = useMemo(() => {
-    const spyW = tickers.map((t) => (t === "SPY" ? 1 : 0));
     return {
       dates: DATA.dates,
       classical: seriesFor(classicalW, tickers, amount),
       qaoa: seriesFor(qaoaW, tickers, amount),
-      spy: seriesFor(spyW, tickers, amount),
+      // Benchmark is always 100% SPY, even if SPY isn't in the picked set.
+      spy: seriesFor([1], ["SPY"], amount),
     };
   }, [classicalW, qaoaW, tickers, amount]);
 

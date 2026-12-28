@@ -84,14 +84,13 @@ export interface QfaComputed {
   computeMs: number;
 }
 
-let cached: QfaComputed | null = null;
-let cachedSeed: number | null = null;
+const cache = new Map<string, QfaComputed>();
 
 /** Fixed seed for the optimizer RNG. computeAll() re-seeds with this at
  *  the very start of every run, so every load replays the identical
  *  random stream and produces identical portfolios.
- *  Verified on the current 506-day data (2024-12-02 → 2026-12-08):
- *  Classical max-Sharpe 0.69, QAOA Medium 0.56, Medium subset
+ *  Verified on the current 519-day data (2024-12-02 → 2026-12-28):
+ *  Classical max-Sharpe 0.64, QAOA Medium 0.51, Medium subset
  *  AAPL/MSFT/SPY. If data.json changes, re-verify these values (see
  *  lib/data.determinism.test.ts) — the seed stays fixed, the values
  *  move with the data. */
@@ -99,8 +98,7 @@ export const QFA_SEED = 42;
 
 /** Clear the computeAll() cache (tests / seed trials only). */
 export function clearComputeCache(): void {
-  cached = null;
-  cachedSeed = null;
+  cache.clear();
 }
 
 /** Runs the full computation once (classical frontier + QAOA at all 3
@@ -108,15 +106,24 @@ export function clearComputeCache(): void {
  *  Deterministic: the RNG is re-seeded with `seed` (default QFA_SEED)
  *  before any random draw, so repeated runs — in this process or on a
  *  fresh page load — return identical weights, subsets and Sharpes. */
-export function computeAll(seed: number = QFA_SEED): QfaComputed {
-  if (cached && cachedSeed === seed) return cached;
+export function computeAll(
+  seed: number = QFA_SEED,
+  selected?: string[],
+): QfaComputed {
+  // User-picked subset, kept in DATA order; at least 2 known tickers.
+  const tickers = DATA.tickers.filter(
+    (t) => !selected || selected.includes(t),
+  );
+  if (tickers.length < 2) throw new Error("Pick at least two investments.");
+  const key = `${seed}:${tickers.join(",")}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
   // Seed FIRST, before any random draw, so the classical Dirichlet
   // search and the QAOA random starts replay identically every load.
   setQfaSeed(seed);
   const t0 =
     typeof performance !== "undefined" ? performance.now() : Date.now();
   const D = DATA;
-  const tickers = D.tickers;
   const rets = computeReturns(D.prices, tickers);
   const { mu, cov } = meanCov(rets.perAsset);
   const corr = corrMatrix(rets.perAsset, mu);
@@ -137,7 +144,7 @@ export function computeAll(seed: number = QFA_SEED): QfaComputed {
         : cfg.classical === "maxSharpe"
           ? cls.maxSharpe.w
           : cls.maxReturn.w;
-    const sel = qaoaSelect(mu, cov, cfg.lam, cfg.k);
+    const sel = qaoaSelect(mu, cov, cfg.lam, Math.min(cfg.k, tickers.length));
     const qw = equalWeight(sel.bits);
     const qm = portfolioMetrics(qw, mu, cov, rets.byDay);
     if (qm.sharpe > qaoaBest) qaoaBest = qm.sharpe;
@@ -152,8 +159,7 @@ export function computeAll(seed: number = QFA_SEED): QfaComputed {
   });
   const t1 =
     typeof performance !== "undefined" ? performance.now() : Date.now();
-  cachedSeed = seed;
-  cached = {
+  const result: QfaComputed = {
     data: D,
     tickers,
     mu,
@@ -164,7 +170,8 @@ export function computeAll(seed: number = QFA_SEED): QfaComputed {
     byRisk,
     computeMs: Math.round(t1 - t0),
   };
-  return cached;
+  cache.set(key, result);
+  return result;
 }
 
 export function fmtDate(iso: string): string {
